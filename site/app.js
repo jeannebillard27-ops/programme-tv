@@ -140,7 +140,7 @@ async function search(q) {
 
 const chanItem = (c) => { const s = statusOf(c); return `<li><span class="n">${c.number ?? ""}</span>${logo(c, 1)}<span class="name">${esc(c.name)}</span><button class="star" data-pref="${esc(c.id)}" data-to="${s === "favorite" ? "shown" : "favorite"}" aria-pressed="${s === "favorite"}" aria-label="${esc(c.name)} en favorite">${I.star}</button><button class="switch" role="switch" data-pref="${esc(c.id)}" data-to="${s === "hidden" ? "shown" : "hidden"}" aria-checked="${s !== "hidden"}" aria-label="Afficher ${esc(c.name)}"><i></i></button></li>`; };
 const channelsPage = () => `<header><h1>Mes chaînes</h1><p class="info">L'étoile place une chaîne en tête du guide. L'interrupteur l'affiche ou la masque. Ces choix restent sur cet appareil.</p></header>
-<section><h2>TNT et Canal+</h2><ul class="chanlist">${etat.chaines.filter((c) => c.base).map(chanItem).join("")}</ul></section><section><h2>Autres chaînes</h2><ul class="chanlist">${etat.chaines.filter((c) => !c.base).map(chanItem).join("")}</ul></section>`;
+<section><h2>Chaînes 1 à 29</h2><ul class="chanlist">${etat.chaines.filter((c) => c.base).map(chanItem).join("")}</ul></section><section><h2>Autres chaînes</h2><ul class="chanlist">${etat.chaines.filter((c) => !c.base).map(chanItem).join("")}</ul></section>`;
 
 function statusPage() {
   const today = tvDate(Date.now()), days = Array.from({ length: 15 }, (_, i) => addDays(today, i - 7)), max = Math.max(1, ...days.map((d) => etat.jours[d] ?? 0));

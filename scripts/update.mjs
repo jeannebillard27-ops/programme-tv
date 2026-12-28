@@ -35,6 +35,9 @@ if (!state) {
 }
 
 const wanted = new Set(channels.map((c) => c.id));
+// Si la liste des chaînes change, le fichier est relu même s'il n'a pas bougé, pour reclasser les programmes.
+const liste = JSON.stringify(channels.map((c) => [c.id, c.base]));
+if (state.liste !== liste) for (const s of Object.values(state.sources)) delete s.etag;
 const started = Date.now(), errors = [];
 let run = null, essais = 0;
 for (const src of SOURCES) {
@@ -95,12 +98,14 @@ function store(rows, logos, run) {
     if (!existsSync(path) || JSON.stringify(unseal(key, readFileSync(path))) !== JSON.stringify(list)) writeFileSync(path, seal(key, list));
   }
   state.logos = { ...state.logos, ...logos };
+  state.liste = liste;
 }
 
 run ??= { statut: "echec" };
 Object.assign(run, { le: started, origine: { schedule: "automatique", push: "installation", workflow_dispatch: "manuelle" }[process.env.ORIGINE] ?? "locale", essais, message: errors.join(" ; ").slice(0, 900) || undefined });
 state.verifications = [run, ...state.verifications].slice(0, 48);
-state.chaines = channels.map((c) => ({ ...c, logo: state.logos?.[c.id] ?? null }));
+// En cas de panne pendant un changement de liste, l'ancienne liste reste affichée : elle correspond encore aux fichiers.
+if (state.liste === liste) state.chaines = channels.map((c) => ({ ...c, logo: state.logos?.[c.id] ?? null }));
 writeFileSync(statePath, seal(key, state));
 console.log(JSON.stringify({ ...run, le: new Date(started).toISOString() }));
 // Un échec de la source ne bloque pas la mise en ligne : les programmes déjà enregistrés restent affichés.
