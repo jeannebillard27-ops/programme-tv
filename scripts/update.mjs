@@ -14,7 +14,7 @@ const SOURCES = [
 const KEEP_DAYS = 30;
 const password = process.env.MOT_DE_PASSE ?? "";
 if (password.length < 10) {
-  console.error(password ? "Le secret MOT_DE_PASSE est trop court : 10 caractères au minimum." : "Le secret MOT_DE_PASSE n'existe pas encore dans les réglages GitHub.");
+  console.error("::error::" + (password ? "Le secret MOT_DE_PASSE est trop court : 10 caractères au minimum." : "Le secret MOT_DE_PASSE n'existe pas encore dans les réglages GitHub."));
   process.exit(1);
 }
 
