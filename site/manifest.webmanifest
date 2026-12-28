@@ -1,0 +1,2 @@
+{ "name": "Programme TV", "short_name": "Programme TV", "lang": "fr", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#eef2ef", "theme_color": "#17513f",
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icone.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }

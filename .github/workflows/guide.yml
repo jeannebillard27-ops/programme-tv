@@ -1,0 +1,64 @@
+name: Guide TV
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: guide
+  cancel-in-progress: false
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Reprendre les données enregistrées
+        run: |
+          if git ls-remote --exit-code --heads origin donnees > /dev/null; then
+            git fetch --depth 1 origin donnees
+            mkdir -p donnees
+            git archive FETCH_HEAD | tar -x -C donnees
+          else
+            echo "Premier lancement : aucune donnée enregistrée."
+          fi
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node --test "test/*.test.mjs"
+      - name: Actualiser les programmes
+        run: node scripts/update.mjs
+        env:
+          MOT_DE_PASSE: ${{ secrets.MOT_DE_PASSE }}
+          ORIGINE: ${{ github.event_name }}
+      - name: Enregistrer les données
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd donnees
+          git init -q -b donnees
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Programmes du $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" donnees
+          rm -rf .git
+      - name: Assembler le site
+        run: |
+          mkdir _site
+          cp -r site/. _site/
+          cp -r donnees _site/donnees
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
