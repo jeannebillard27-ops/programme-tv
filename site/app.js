@@ -97,10 +97,10 @@ async function guide(q) {
     if (chan) { const l = (by.get(chan.id) ?? []).filter(match); return `<section><div class="head"><h2><button class="btn" data-go="chaine=" aria-label="Retour au guide">${I.back}</button>${logo(chan)}${esc(chan.name)}</h2></div><div class="columns">${l.map((p) => row(p, now)).join("")}</div>${l.length ? "" : nothing}</section>`; }
     if (fav && !favs.length) return empty("Tu n'as pas encore de chaîne favorite.", `<p><a class="btn" href="#page=chaines">Choisir mes favorites</a></p>`);
     if (view === "accueil") {
-      const lead = rows(cur).filter(Boolean).slice(0, 6), named = new Map(chans.map((c) => [c.id, c]));
+      const lead = rows(cur).filter(Boolean), named = new Map(chans.map((c) => [c.id, c]));
       const tonight = chans.map((c) => [evening(by.get(c.id) ?? [], date).prime, c]).filter(([p]) => p && match(p));
       const fiction = programs.filter((p) => named.has(p.c) && p.e > now && match(p) && p.e - p.s >= 24e5 && ["films", "telefilms", "series"].includes(p.k)).sort((a, b) => a.s - b.s).slice(0, 24);
-      return `<section><div class="head"><h2>En ce moment</h2><button class="link" data-go="vue=maintenant">Toutes les chaînes</button></div><div class="columns">${lead.join("")}</div>${lead.length ? "" : nothing}</section>
+      return `<section><div class="head"><h2>En ce moment</h2></div><div class="columns">${lead.join("")}</div>${lead.length ? "" : nothing}</section>
 ${tonight.length ? `<section><div class="head"><h2>Ce soir</h2><button class="link" data-go="vue=soir">Tout voir</button></div><div class="shelf">${tonight.map(([p, c]) => tile(p, c)).join("")}</div></section>` : ""}
 ${fiction.length ? `<section><div class="head"><h2>Films et séries du jour</h2></div><div class="shelf">${fiction.map((p) => tile(p, named.get(p.c))).join("")}</div></section>` : ""}
 <section><div class="head"><h2>${favs.length ? "Grille de mes favorites" : "Grille horaire"}</h2><button class="link" data-go="vue=journee&aff=">Grille complète</button></div>${grid(date, now, (favs.length ? favs : chans).slice(0, 10), by, match)}</section>`;
