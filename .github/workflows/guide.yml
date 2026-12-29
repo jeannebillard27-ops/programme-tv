@@ -1,7 +1,9 @@
 name: Guide TV
 on:
   schedule:
-    - cron: "17 * * * *"
+    # GitHub saute souvent des passages : trois créneaux par heure augmentent les chances d'en obtenir un.
+    # Le fichier de la source n'est téléchargé que s'il a changé.
+    - cron: "8,28,48 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
