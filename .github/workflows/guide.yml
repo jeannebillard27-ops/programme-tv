@@ -4,6 +4,9 @@ on:
     # GitHub saute souvent des passages : trois créneaux par heure augmentent les chances d'en obtenir un.
     # Le fichier de la source n'est téléchargé que s'il a changé.
     - cron: "8,28,48 * * * *"
+    # Priorité à la fin de journée, pour un guide à jour vers 20 h.
+    - cron: "3,13,23,33,43,53 17-19 * * *"
+      timezone: "Europe/Paris"
   workflow_dispatch:
   push:
     branches: [main]
